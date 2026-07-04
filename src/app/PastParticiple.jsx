@@ -1,26 +1,48 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { FaLightbulb } from "react-icons/fa";
 
 import checkMistakes from "./checkMistakes";
 
-function PastParticiple() {
+function PastParticiple({ handleWrongAnswerCount }) {
   const [round, setRound] = useState(0);
   const [data, setData] = useState(null);
   const [value, setValue] = useState("");
   const [isWrong, setIsWrong] = useState(false);
   const [message, setMessage] = useState("");
   const roundData = data && data[round];
+  const [showHelp, setShowHelp] = useState(false);
+  const [hintMessage, setHintMessage] = useState("");
+  const [showButton, setShowButton] = useState(true);
+  const [wrongAnswerCount, setWrongAnswerCount] = useState(0);
+
+  function handleWrongAnswerCount() {
+    setWrongAnswerCount((prev) => prev + 1);
+  }
+
+useEffect(() => {
+  if (wrongAnswerCount >= 3) {
+    setShowHelp(true);
+    setWrongAnswerCount(0);
+  } 
+}, [wrongAnswerCount]);
 
   function nextRound() {
     setRound((prev) => (prev === 19 ? 0 : prev + 1));
     setValue("");
+    setHintMessage("");
+    setShowHelp (false);
   }
-
+  const test = () => {
+    setHintMessage(roundData.pastParticiple);
+    setMessage("");
+  };
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
       checkValue();
+      setValue("");
     }
   };
 
@@ -31,13 +53,16 @@ function PastParticiple() {
 
   function checkValue() {
     if (
-      value.trim().toLowerCase() === roundData?.pastParticiple.toLowerCase()
+      value.trim().toLowerCase() === roundData?.pastParticiple?.toLowerCase()
     ) {
       nextRound();
       setIsWrong(false);
       setMessage("");
+      setValue("");
     } else {
       setIsWrong(true);
+      setValue("");
+      handleWrongAnswerCount();
       const messageWrongAnswer = checkMistakes(
         value,
 
@@ -48,7 +73,6 @@ function PastParticiple() {
       setTimeout(() => setMessage(""), 1000);
     }
   }
-  console.log(message);
 
   useEffect(() => {
     fetchItems();
@@ -89,6 +113,7 @@ function PastParticiple() {
           Find the Past Participle Form of this Verb!
         </h3>
         <input
+          autoFocus
           value={value}
           onKeyDown={handleKeyDown}
           onChange={getAnswer}
@@ -100,17 +125,29 @@ function PastParticiple() {
           placeholder="Past participle..."
         />
       </div>
-      <div className="flex  justify-items-stretch">
+      <div className="flex justify-between  ">
         <button
           onClick={checkValue}
-          className=" bg-green-500 text-white px-6 py-2 rounded-lg  self-start hover:bg-green-600 transition m-1.5"
+          className=" bg-green-500 text-white px-6 py-2 rounded-lg  self-start hover:bg-green-600 transition m-1.5 cursor-pointer"
         >
-          Check
+          check
         </button>
+
         {message && <p className="text-red-500 font-medium mt-2">{message}</p>}
+        {hintMessage && (
+          <p className="text-red-500 font-medium mt-2">Hint: {hintMessage}</p>
+        )}
+        {showHelp && showButton && (
+          <button
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={test}
+          >
+            <FaLightbulb />
+            hint
+          </button>
+        )}
       </div>
     </>
   );
 }
-
 export default PastParticiple;
